@@ -3,9 +3,10 @@
   py heat_test.py after               runs again, compares, says FIXED or NOT FIXED
   py heat_test.py before --wait-idle  first waits until nothing else uses the graphics chip
 Judges watts and speed, not temperature alone: a chip that is slowed by heat stays near 88 C however bad the paste is."""
-import argparse, ctypes as ct, datetime, json, os, pathlib, re, statistics as st, subprocess, sys, threading, time
+import argparse, ctypes as ct, datetime, json, os, pathlib, re, socket, statistics as st, subprocess, sys, threading, time
 
-sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
+if sys.stdout:  # there is none when the scheduled backup starts this without a window
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace", line_buffering=True)
 HERE = pathlib.Path(__file__).resolve().parent
 RES = HERE / "results"
 RES.mkdir(exist_ok=True)
@@ -173,6 +174,11 @@ def main():
         sys.exit("Plug in the charger, then run this again.")
     if not a.wait_idle and st.median(gpu_load() for _ in range(5)) > 25:
         sys.exit("Something else is using the graphics chip. Close games and videos, then run this again.")
+    lock = socket.socket()
+    try:
+        lock.bind(("127.0.0.1", 47113))
+    except OSError:
+        sys.exit("A heat test is already running.")
     print(f"Heat test running, about {round((a.cpu + a.gpu) / 60 + .7)} minutes. The laptop gets loud and slow. Don't touch it.")
     r = {"time": datetime.datetime.now().isoformat(timespec="seconds"), "label": a.label, "mode": fan_mode(), "seconds": [a.cpu, a.gpu]}
     print("1 of 2: processor ...")
