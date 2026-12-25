@@ -30,3 +30,6 @@ tools/optimize_backup.json
 __pycache__/
 
 tools/debloat_backup.json
+
+# Heat test results hold part serial numbers
+heat-test/results/
