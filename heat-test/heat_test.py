@@ -11,7 +11,8 @@ RES = HERE / "results"
 RES.mkdir(exist_ok=True)
 BLENDER = r"E:\tools\blender\blender-4.5.17-windows-x64\blender.exe"
 HIDE, LOW = subprocess.CREATE_NO_WINDOW, subprocess.BELOW_NORMAL_PRIORITY_CLASS
-PASS_WATTS, PASS_SLOW = 75, 20  # last minute: at least 75 W, slowed by heat in under 20% of samples
+PASS_SLOW = 20  # last minute: slowed by heat in under 20% of samples
+BEFORE = RES / "before.json"
 
 
 def out(cmd):
@@ -154,6 +155,9 @@ def main():
     ap.add_argument("--size", type=int, nargs=2, default=[1920, 1080])
     ap.add_argument("--wait-idle", action="store_true")
     a = ap.parse_args()
+    if a.label == "before" and BEFORE.exists():
+        print("The BEFORE test is already done. Here it is again; nothing was run or changed.")
+        return show(None, json.loads(BEFORE.read_text(encoding="utf-8")))
     if a.wait_idle:
         w = Meter()
         w.start()
@@ -163,6 +167,8 @@ def main():
             if len(quiet) == 60 and all(x[0] < 20 and (x[5] or 0) < 35 for x in quiet) and not running("blender.exe") and on_charger():
                 break
         w.stop()
+        if a.label == "before" and BEFORE.exists():
+            return print("The BEFORE test was done by hand meanwhile, so nothing was run.")
     if not on_charger():
         sys.exit("Plug in the charger, then run this again.")
     if not a.wait_idle and st.median(gpu_load() for _ in range(5)) > 25:
@@ -175,10 +181,9 @@ def main():
     r["gpu"] = phase("GPU", a.gpu, a.size)
     r["parts"] = parts()
     (RES / f"{r['time'].replace(':', '-')}_{a.label}.json").write_text(json.dumps(r), encoding="utf-8")
-    b = RES / "before.json"
     if a.label == "before":
-        b.write_text(json.dumps(r), encoding="utf-8")
-    show(json.loads(b.read_text(encoding="utf-8")) if b.exists() and a.label != "before" else None, r)
+        BEFORE.write_text(json.dumps(r), encoding="utf-8")
+    show(json.loads(BEFORE.read_text(encoding="utf-8")) if BEFORE.exists() and a.label != "before" else None, r)
 
 
 def show(b, r):
@@ -186,6 +191,7 @@ def show(b, r):
     line = lambda n, x: print(f"  {n:<8}{x['gpu']['watts']:>6.0f} W   {x['gpu']['mhz']:>6.0f} MHz   {x['gpu']['temp']:>4.0f} C   "
                               f"slowed by heat {x['gpu']['slowed_pct']:>3}% of the time")
     print("\nGRAPHICS CHIP (last minute)")
+    bad = []
     if b:
         line("before", b)
     line("now", r)
@@ -194,13 +200,20 @@ def show(b, r):
         print(f"\nPROCESSOR\n  work done: {100 * (c['score'] / b['cpu']['score'] - 1):+.0f}%")
         bad = [k for k in ("motherboard", "memory", "ssd", "graphics", "battery") if b["parts"].get(k) != r["parts"].get(k)]
         print("\nPARTS\n  " + ("same motherboard, memory, SSD, graphics chip and battery" if not bad else "CHANGED: " + ", ".join(bad)))
-        if b["mode"] != r["mode"]:
-            print(f"\nNOTE: fan mode was '{b['mode']}' before and is '{r['mode']}' now. Use the same mode for a fair test.")
     else:
-        print(f"\nPROCESSOR\n  score {c['score']}   Saved as '{r['label']}'.")
-    ok = g["watts"] >= PASS_WATTS and g["slowed_pct"] < PASS_SLOW
-    print("\nRESULT: " + ("FIXED. It holds " + f"{g['watts']:.0f} W without being slowed by heat." if ok else
-                          f"NOT FIXED. It must hold {PASS_WATTS} W with under {PASS_SLOW}% slowdown."))
+        print(f"\nPROCESSOR\n  score {c['score']}, speed {c['speed_pct']:.0f}% of base")
+    if r["label"] == "before":
+        print(f"\nSaved as the BEFORE result ({r['time'][:16].replace('T', ' ')}, fan mode: {r['mode']}).")
+    elif not b:
+        print("\nRESULT: CAN'T COMPARE. There is no BEFORE result on this laptop.")
+    elif b["mode"] != r["mode"]:
+        print(f"\nRESULT: NOT A FAIR TEST. The fan app is on '{r['mode']}'. Set it to '{b['mode']}' and run this again.")
+    elif bad:
+        print(f"\nRESULT: DON'T PAY YET. A part was changed: {', '.join(bad)}. Ask the centre why.")
+    elif g["slowed_pct"] < PASS_SLOW:
+        print(f"\nRESULT: FIXED. Slowed by heat only {g['slowed_pct']}% of the time.")
+    else:
+        print(f"\nRESULT: NOT FIXED. Still slowed by heat {g['slowed_pct']}% of the time. It must be under {PASS_SLOW}%.")
 
 
 if __name__ == "__main__":

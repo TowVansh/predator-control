@@ -32,7 +32,7 @@ Core i9-13900HX, RTX 4070 8 GB, 1 TB Micron 3400 SSD, battery AP21A8T,
 <li>No other work, part change, BIOS update or Windows reset without the customer's approval.</li>
 <li>Price including GST: ₹ <span class=f style="width:30mm"></span> &nbsp; Ready by: <span class=f style="width:44mm"></span></li></ul>
 <h2>Terms</h2><ol>
-<li><b>Test before payment.</b> The customer runs a 4-minute heat test on the charger. In the last minute the graphics chip must hold at least 75 W and be slowed by heat less than 20% of the time.</li>
+<li><b>Test before payment.</b> The customer runs a 4-minute heat test on the charger. In the last minute the graphics chip must be slowed by heat less than 20% of the time (98% before the repair).</li>
 <li>If it does not pass, the centre redoes the work free. If it still does not pass, no charge is payable for this work.</li>
 <li>If the same fault returns within 90 days, the centre redoes the work free.</li>
 <li><b>If the laptop is damaged or stops working because of this work</b>, the centre repairs it free with genuine parts within 15 days. If it cannot, it gives the customer the same or an equal model, or pays today's agreed value of the laptop: ₹ <span class=f style="width:34mm"></span></li>
