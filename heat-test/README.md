@@ -13,3 +13,6 @@ It takes about 4 minutes: 30 s with all processor threads busy, then 180 s with 
 
 Measured before the repair on 25 Dec 2026, during a film render (Performance mode, custom fans, 367 busy samples):
 88 °C, 38 W, 1605 MHz, slowed by heat 98% of the time.
+
+Measured after the repair on 29 Dec 2026, same test and fan mode as `before.json`:
+64 °C, 67 W, 2310 MHz, slowed by heat 0% of the time (before: 89 °C, 37 W, 1470 MHz, 100%). Processor speed 173% of base (before: 108%).
