@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Predator Control
+Comment=Cooling, power mode and keyboard lights
+Exec=/usr/bin/python3 /usr/local/lib/predator-control/predator_control.py
+Icon=predator-control
+Categories=Settings;HardwareSettings;
+StartupWMClass=local.predator.Control

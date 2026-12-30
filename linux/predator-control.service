@@ -1,0 +1,20 @@
+[Unit]
+Description=Predator Control (cooling, power mode, keyboard lights)
+After=power-profiles-daemon.service
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/local/lib/predator-control/predatord.py
+ExecStopPost=/usr/bin/python3 -I /usr/local/lib/predator-control/predatord.py --reset
+RuntimeDirectory=predator-control
+Restart=always
+RestartSec=2
+WatchdogSec=30
+NotifyAccess=main
+Nice=5
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+NoNewPrivileges=yes
+
+[Install]
+WantedBy=multi-user.target
